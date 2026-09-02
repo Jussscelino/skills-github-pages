@@ -20,53 +20,65 @@ st.set_page_config(
 )
 
 # ============================================
-# CSS CUSTOMIZADO - TEMA CASA DA CONSTRUÇÃO
+# CSS CUSTOMIZADO - TEMA CLARO AMARELO/LARANJA
 # ============================================
 st.markdown('''
 <style>
-    /* Cores principais da Casa da Construção */
+    /* Cores principais - Tema Claro Amarelo/Laranja */
     :root {
-        --primary-color: #1B5E20;
-        --secondary-color: #2E7D32;
-        --accent-color: #FFA000;
-        --text-color: #1a237e;
-        --background-light: #f5f5f5;
+        --primary-color: #E65100;
+        --secondary-color: #FF8F00;
+        --accent-color: #FFB300;
+        --light-color: #FFF8E1;
+        --text-color: #4E342E;
+        --background-color: #FFFDE7;
+    }
+    
+    /* Fundo principal */
+    .main > div {
+        background-color: #FFFDE7;
+    }
+    
+    .stApp {
+        background-color: #FFFDE7;
     }
     
     .main-header { 
         font-size: 2.5rem; 
         font-weight: 700; 
-        color: #1B5E20; 
+        color: #E65100; 
         text-align: center; 
         margin-bottom: 0.5rem; 
+        text-shadow: 2px 2px 4px rgba(230, 81, 0, 0.1);
     }
     
     .sub-header { 
         font-size: 1.1rem; 
-        color: #555; 
+        color: #6D4C41; 
         text-align: center; 
         margin-bottom: 2rem; 
     }
     
     .card { 
-        background: linear-gradient(135deg, #2E7D32 0%, #1B5E20 100%); 
+        background: linear-gradient(135deg, #FFB300 0%, #FF8F00 100%); 
         border-radius: 15px; 
         padding: 25px; 
         color: white; 
         text-align: center; 
-        box-shadow: 0 10px 30px rgba(0,0,0,0.15); 
+        box-shadow: 0 10px 30px rgba(255, 179, 0, 0.3); 
+        border: 1px solid rgba(255, 179, 0, 0.2);
     }
     
     .card-green { 
-        background: linear-gradient(135deg, #43A047 0%, #1B5E20 100%); 
+        background: linear-gradient(135deg, #FFB300 0%, #F57C00 100%); 
     }
     
     .card-orange { 
-        background: linear-gradient(135deg, #FFA000 0%, #F57C00 100%); 
+        background: linear-gradient(135deg, #FFA726 0%, #E65100 100%); 
     }
     
     .card-blue { 
-        background: linear-gradient(135deg, #1565C0 0%, #0D47A1 100%); 
+        background: linear-gradient(135deg, #FFB74D 0%, #F57C00 100%); 
     }
     
     .card h2 { 
@@ -74,6 +86,7 @@ st.markdown('''
         font-size: 2.2rem; 
         font-weight: 800; 
         color: #ffffff !important; 
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
     }
     
     .card p { 
@@ -81,60 +94,73 @@ st.markdown('''
         font-size: 1rem; 
         opacity: 0.95; 
         color: #ffffff !important; 
+        font-weight: 500;
     }
     
     .info-box { 
-        background-color: #E8F5E9; 
-        border-left: 5px solid #2E7D32; 
+        background-color: #FFF8E1; 
+        border-left: 5px solid #FF8F00; 
         padding: 15px 20px; 
         border-radius: 8px; 
         margin: 15px 0; 
+        box-shadow: 0 2px 8px rgba(255, 143, 0, 0.1);
     }
     
     .info-box b { 
-        color: #1B5E20; 
+        color: #E65100; 
     }
     
     .success-box { 
-        background-color: #E8F5E9; 
-        border-left: 5px solid #43A047; 
+        background-color: #FFF8E1; 
+        border-left: 5px solid #FFB300; 
         padding: 15px 20px; 
         border-radius: 8px; 
         margin: 15px 0; 
+        box-shadow: 0 2px 8px rgba(255, 179, 0, 0.1);
     }
     
     .success-box b { 
-        color: #1B5E20; 
+        color: #E65100; 
     }
     
     .warning-box { 
         background-color: #FFF3E0; 
-        border-left: 5px solid #FFA000; 
+        border-left: 5px solid #FF6F00; 
         padding: 15px 20px; 
         border-radius: 8px; 
         margin: 15px 0; 
+        box-shadow: 0 2px 8px rgba(255, 111, 0, 0.1);
+    }
+    
+    .warning-box b { 
+        color: #E65100; 
     }
     
     /* Estilização da barra lateral */
     .sidebar .sidebar-content {
-        background-color: #f5f5f5;
+        background-color: #FFF8E1;
     }
     
     /* Botões personalizados */
     .stButton > button {
-        background-color: #2E7D32;
+        background: linear-gradient(135deg, #FFB300 0%, #FF8F00 100%);
         color: white;
         border: none;
         border-radius: 8px;
         padding: 10px 20px;
         font-weight: 600;
         transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(255, 179, 0, 0.3);
     }
     
     .stButton > button:hover {
-        background-color: #1B5E20;
+        background: linear-gradient(135deg, #FF8F00 0%, #E65100 100%);
         transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(46, 125, 50, 0.3);
+        box-shadow: 0 6px 20px rgba(255, 143, 0, 0.4);
+    }
+    
+    .stButton > button:active {
+        transform: translateY(0px);
     }
     
     /* Métricas personalizadas */
@@ -142,16 +168,19 @@ st.markdown('''
         background: white;
         border-radius: 10px;
         padding: 15px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        border: 1px solid #FFF3E0;
     }
     
     /* Logo na sidebar */
     .logo-container {
         text-align: center;
         padding: 20px 0;
-        background: white;
-        border-radius: 10px;
+        background: linear-gradient(135deg, #FFF8E1 0%, #FFE0B2 100%);
+        border-radius: 15px;
         margin-bottom: 20px;
+        border: 1px solid #FFE0B2;
+        box-shadow: 0 4px 15px rgba(255, 179, 0, 0.1);
     }
     
     .logo-container img {
@@ -160,14 +189,122 @@ st.markdown('''
     }
     
     /* Cores dos textos */
-    .text-primary { color: #1B5E20; }
-    .text-accent { color: #FFA000; }
+    .text-primary { color: #E65100; }
+    .text-accent { color: #FF8F00; }
+    .text-secondary { color: #6D4C41; }
     
     /* Separadores */
     .custom-divider {
-        border-top: 2px solid #2E7D32;
+        border-top: 2px solid #FFB300;
         margin: 20px 0;
         opacity: 0.3;
+    }
+    
+    /* Títulos */
+    h1, h2, h3, h4, h5, h6 {
+        color: #E65100 !important;
+    }
+    
+    /* Labels e textos */
+    .stSelectbox label, .stNumberInput label, .stTextInput label {
+        color: #4E342E !important;
+        font-weight: 500 !important;
+    }
+    
+    /* Inputs */
+    .stSelectbox > div, .stNumberInput > div, .stTextInput > div {
+        background-color: white;
+        border-radius: 8px;
+        border: 1px solid #FFE0B2;
+    }
+    
+    .stSelectbox > div:hover, .stNumberInput > div:hover, .stTextInput > div:hover {
+        border-color: #FFB300;
+    }
+    
+    .stSelectbox > div:focus, .stNumberInput > div:focus, .stTextInput > div:focus {
+        border-color: #FF8F00;
+        box-shadow: 0 0 0 2px rgba(255, 143, 0, 0.2);
+    }
+    
+    /* DataFrames */
+    .stDataFrame {
+        border-radius: 10px;
+        border: 1px solid #FFE0B2;
+        overflow: hidden;
+    }
+    
+    .stDataFrame thead {
+        background: linear-gradient(135deg, #FFB300 0%, #FF8F00 100%);
+        color: white;
+    }
+    
+    .stDataFrame tbody tr:hover {
+        background-color: #FFF8E1;
+    }
+    
+    /* Tabs */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 8px;
+        background-color: #FFF8E1;
+        border-radius: 10px;
+        padding: 8px;
+    }
+    
+    .stTabs [data-baseweb="tab"] {
+        border-radius: 8px;
+        padding: 8px 16px;
+        background-color: transparent;
+        color: #6D4C41;
+        font-weight: 500;
+    }
+    
+    .stTabs [aria-selected="true"] {
+        background: linear-gradient(135deg, #FFB300 0%, #FF8F00 100%) !important;
+        color: white !important;
+    }
+    
+    /* Métricas do Streamlit */
+    .stMetric {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        border: 1px solid #FFE0B2;
+    }
+    
+    .stMetric label {
+        color: #6D4C41 !important;
+    }
+    
+    .stMetric .metric-value {
+        color: #E65100 !important;
+    }
+    
+    /* Alertas e mensagens */
+    .stAlert {
+        border-radius: 10px !important;
+        border: 1px solid #FFE0B2 !important;
+    }
+    
+    .stAlert-info {
+        background-color: #FFF8E1 !important;
+        border-left: 5px solid #FFB300 !important;
+    }
+    
+    .stAlert-success {
+        background-color: #FFF8E1 !important;
+        border-left: 5px solid #4CAF50 !important;
+    }
+    
+    .stAlert-warning {
+        background-color: #FFF3E0 !important;
+        border-left: 5px solid #FF6F00 !important;
+    }
+    
+    .stAlert-error {
+        background-color: #FFEBEE !important;
+        border-left: 5px solid #C62828 !important;
     }
 </style>
 ''', unsafe_allow_html=True)
@@ -177,16 +314,17 @@ st.markdown('''
 # ============================================
 def render_logo():
     """Renderiza o logo da Casa da Construção"""
-    # Como o arquivo é uma imagem, vamos criar um logo em texto estilizado
-    # Você pode substituir por uma imagem real usando st.image()
     st.markdown('''
     <div class="logo-container">
-        <div style="font-size: 2.5rem; font-weight: 800; color: #1B5E20; line-height: 1;">
+        <div style="font-size: 2.8rem; font-weight: 800; color: #E65100; line-height: 1.1;">
             🏗️ Casa da<br>
-            <span style="color: #FFA000; font-size: 2rem;">Construção</span>
+            <span style="color: #FF8F00; font-size: 2.2rem;">Construção</span>
         </div>
-        <div style="font-size: 0.8rem; color: #666; margin-top: 5px;">
-            Sistema de Bonificação
+        <div style="font-size: 0.85rem; color: #6D4C41; margin-top: 8px; font-weight: 500;">
+            ✨ Sistema de Bonificação
+        </div>
+        <div style="font-size: 0.7rem; color: #8D6E63; margin-top: 4px;">
+            Transforme vendas em recompensas
         </div>
     </div>
     ''', unsafe_allow_html=True)
@@ -428,12 +566,15 @@ def resgatar_pontos(cliente, pontos, observacao=''):
 def render_header():
     """Renderiza o cabeçalho da aplicação"""
     st.markdown('''
-    <div style="text-align: center; padding: 20px 0;">
-        <div style="font-size: 3rem; font-weight: 800; color: #1B5E20;">
-            🏗️ Casa da <span style="color: #FFA000;">Construção</span>
+    <div style="text-align: center; padding: 20px 0 10px 0;">
+        <div style="font-size: 3rem; font-weight: 800; color: #E65100; text-shadow: 2px 2px 4px rgba(230, 81, 0, 0.1);">
+            🏗️ Casa da <span style="color: #FF8F00;">Construção</span>
         </div>
-        <div style="font-size: 1.2rem; color: #555; margin-top: -5px;">
-            Sistema de Bonificação de Vendas
+        <div style="font-size: 1.2rem; color: #6D4C41; margin-top: -5px; font-weight: 500;">
+            ✨ Sistema de Bonificação de Vendas
+        </div>
+        <div style="font-size: 0.9rem; color: #8D6E63; margin-top: 2px;">
+            Transforme vendas em pontos e pontos em recompensas
         </div>
         <div class="custom-divider"></div>
     </div>
@@ -452,13 +593,13 @@ def render_dashboard():
         total_resgatado = pd.read_sql("SELECT COALESCE(SUM(valor_resgate), 0) FROM resgates", conn).iloc[0, 0]
         
         with col1:
-            st.markdown(f'<div class="card card-green"><h2>{total_clientes}</h2><p>Clientes Ativos</p></div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="card card-green"><h2>{total_clientes}</h2><p>👥 Clientes Ativos</p></div>', unsafe_allow_html=True)
         with col2:
-            st.markdown(f'<div class="card"><h2>{total_pontos:,.0f}</h2><p>Pontos em Circulação</p></div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="card"><h2>{total_pontos:,.0f}</h2><p>⭐ Pontos em Circulação</p></div>', unsafe_allow_html=True)
         with col3:
-            st.markdown(f'<div class="card card-orange"><h2>R$ {total_vendas:,.2f}</h2><p>Total em Vendas</p></div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="card card-orange"><h2>R$ {total_vendas:,.2f}</h2><p>💰 Total em Vendas</p></div>', unsafe_allow_html=True)
         with col4:
-            st.markdown(f'<div class="card card-blue"><h2>R$ {total_resgatado:,.2f}</h2><p>Total Resgatado</p></div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="card card-blue"><h2>R$ {total_resgatado:,.2f}</h2><p>🎁 Total Resgatado</p></div>', unsafe_allow_html=True)
         
         st.markdown('<br>', unsafe_allow_html=True)
         
@@ -707,89 +848,3 @@ def render_relatorios():
     """Renderiza a página de relatórios"""
     st.subheader('📈 Relatórios e Análises')
     conn = get_connection()
-    
-    try:
-        df_mes = pd.read_sql("""
-            SELECT 
-                mes_referencia as mes, 
-                SUM(valor_liquido) as total, 
-                SUM(pontos_gerados) as pontos 
-            FROM vendas 
-            GROUP BY mes_referencia 
-            ORDER BY data_upload
-        """, conn)
-        
-        if not df_mes.empty:
-            col1, col2 = st.columns(2)
-            with col1:
-                st.bar_chart(df_mes.set_index('mes')['total'], use_container_width=True)
-                st.caption('💵 Total de Vendas por Mês')
-            with col2:
-                st.bar_chart(df_mes.set_index('mes')['pontos'], use_container_width=True)
-                st.caption('🎁 Total de Pontos Gerados por Mês')
-        
-        df_top = pd.read_sql("""
-            SELECT 
-                cliente, 
-                total_pontos, 
-                ROUND(total_pontos / 1000.0 * 10, 2) as valor 
-            FROM saldo_clientes 
-            WHERE total_pontos > 0 
-            ORDER BY total_pontos DESC 
-            LIMIT 10
-        """, conn)
-        
-        if not df_top.empty:
-            st.subheader('🏆 Top 10 Clientes')
-            st.bar_chart(df_top.set_index('cliente')['total_pontos'], use_container_width=True)
-        else:
-            st.info('Nenhum cliente com pontos acumulados.')
-            
-    finally:
-        conn.close()
-
-# ============================================
-# MAIN
-# ============================================
-def main():
-    """Função principal da aplicação"""
-    init_db()
-    
-    # Logo na sidebar
-    with st.sidebar:
-        render_logo()
-        st.markdown('---')
-    
-    render_header()
-    
-    menu = st.sidebar.radio(
-        '📌 Menu', 
-        ['🏠 Dashboard', '📤 Upload de Vendas', '💰 Resgate de Pontos', '📜 Histórico', '📈 Relatórios'],
-        index=0
-    )
-    
-    st.sidebar.markdown('---')
-    st.sidebar.markdown("""
-    <div style='font-size: 0.85rem; color: #444; background: #f5f5f5; padding: 15px; border-radius: 8px;'>
-    <b style='color: #1B5E20;'>🏗️ Regras do Programa:</b><br>
-    • R$ 1,00 (líquido) = 1 ponto<br>
-    • 1.000 pts = R$ 10,00<br>
-    • Validade: 1 ano<br>
-    • Resgate mínimo: 100 pts<br>
-    • CONSUMIDOR FINAL não acumula
-    </div>
-    """, unsafe_allow_html=True)
-    
-    if menu == '🏠 Dashboard':
-        render_dashboard()
-    elif menu == '📤 Upload de Vendas':
-        render_upload()
-    elif menu == '💰 Resgate de Pontos':
-        render_resgate()
-    elif menu == '📜 Histórico':
-        render_historico()
-    elif menu == '📈 Relatórios':
-        render_relatorios()
-
-if __name__ == '__main__':
-    main()
