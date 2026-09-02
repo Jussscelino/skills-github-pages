@@ -3,38 +3,193 @@ import pandas as pd
 import sqlite3
 from datetime import datetime, timedelta
 import os
+import base64
+from PIL import Image
+import io
 
 DB_PATH = "bonificacao_vendas.db"
 PONTOS_POR_REAL = 1
 REGRA_RESGATE = 1000
 
+# Configuração da página com tema personalizado
 st.set_page_config(
-    page_title="Sistema de Bonificação de Vendas",
-    page_icon="🎁",
+    page_title="Sistema de Bonificação - Casa da Construção",
+    page_icon="🏗️",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
 # ============================================
-# CSS CUSTOMIZADO
+# CSS CUSTOMIZADO - TEMA CASA DA CONSTRUÇÃO
 # ============================================
 st.markdown('''
 <style>
-    .main-header { font-size: 2.5rem; font-weight: 700; color: #1a237e; text-align: center; margin-bottom: 0.5rem; }
-    .sub-header { font-size: 1.1rem; color: #555; text-align: center; margin-bottom: 2rem; }
-    .card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px; padding: 25px; color: white; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
-    .card-green { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
-    .card-orange { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
-    .card-blue { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
-    .card h2 { margin: 0; font-size: 2.2rem; font-weight: 800; color: #ffffff !important; }
-    .card p { margin: 5px 0 0 0; font-size: 1rem; opacity: 0.95; color: #ffffff !important; }
-    .info-box { background-color: #e3f2fd; border-left: 5px solid #1976d2; padding: 15px 20px; border-radius: 8px; margin: 15px 0; }
-    .info-box b { color: #0d47a1; }
-    .success-box { background-color: #e8f5e9; border-left: 5px solid #388e3c; padding: 15px 20px; border-radius: 8px; margin: 15px 0; }
-    .success-box b { color: #1b5e20; }
-    .warning-box { background-color: #fff3e0; border-left: 5px solid #f57c00; padding: 15px 20px; border-radius: 8px; margin: 15px 0; }
+    /* Cores principais da Casa da Construção */
+    :root {
+        --primary-color: #1B5E20;
+        --secondary-color: #2E7D32;
+        --accent-color: #FFA000;
+        --text-color: #1a237e;
+        --background-light: #f5f5f5;
+    }
+    
+    .main-header { 
+        font-size: 2.5rem; 
+        font-weight: 700; 
+        color: #1B5E20; 
+        text-align: center; 
+        margin-bottom: 0.5rem; 
+    }
+    
+    .sub-header { 
+        font-size: 1.1rem; 
+        color: #555; 
+        text-align: center; 
+        margin-bottom: 2rem; 
+    }
+    
+    .card { 
+        background: linear-gradient(135deg, #2E7D32 0%, #1B5E20 100%); 
+        border-radius: 15px; 
+        padding: 25px; 
+        color: white; 
+        text-align: center; 
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15); 
+    }
+    
+    .card-green { 
+        background: linear-gradient(135deg, #43A047 0%, #1B5E20 100%); 
+    }
+    
+    .card-orange { 
+        background: linear-gradient(135deg, #FFA000 0%, #F57C00 100%); 
+    }
+    
+    .card-blue { 
+        background: linear-gradient(135deg, #1565C0 0%, #0D47A1 100%); 
+    }
+    
+    .card h2 { 
+        margin: 0; 
+        font-size: 2.2rem; 
+        font-weight: 800; 
+        color: #ffffff !important; 
+    }
+    
+    .card p { 
+        margin: 5px 0 0 0; 
+        font-size: 1rem; 
+        opacity: 0.95; 
+        color: #ffffff !important; 
+    }
+    
+    .info-box { 
+        background-color: #E8F5E9; 
+        border-left: 5px solid #2E7D32; 
+        padding: 15px 20px; 
+        border-radius: 8px; 
+        margin: 15px 0; 
+    }
+    
+    .info-box b { 
+        color: #1B5E20; 
+    }
+    
+    .success-box { 
+        background-color: #E8F5E9; 
+        border-left: 5px solid #43A047; 
+        padding: 15px 20px; 
+        border-radius: 8px; 
+        margin: 15px 0; 
+    }
+    
+    .success-box b { 
+        color: #1B5E20; 
+    }
+    
+    .warning-box { 
+        background-color: #FFF3E0; 
+        border-left: 5px solid #FFA000; 
+        padding: 15px 20px; 
+        border-radius: 8px; 
+        margin: 15px 0; 
+    }
+    
+    /* Estilização da barra lateral */
+    .sidebar .sidebar-content {
+        background-color: #f5f5f5;
+    }
+    
+    /* Botões personalizados */
+    .stButton > button {
+        background-color: #2E7D32;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .stButton > button:hover {
+        background-color: #1B5E20;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(46, 125, 50, 0.3);
+    }
+    
+    /* Métricas personalizadas */
+    .metric-container {
+        background: white;
+        border-radius: 10px;
+        padding: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    /* Logo na sidebar */
+    .logo-container {
+        text-align: center;
+        padding: 20px 0;
+        background: white;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .logo-container img {
+        max-width: 80%;
+        height: auto;
+    }
+    
+    /* Cores dos textos */
+    .text-primary { color: #1B5E20; }
+    .text-accent { color: #FFA000; }
+    
+    /* Separadores */
+    .custom-divider {
+        border-top: 2px solid #2E7D32;
+        margin: 20px 0;
+        opacity: 0.3;
+    }
 </style>
 ''', unsafe_allow_html=True)
+
+# ============================================
+# FUNÇÃO PARA EXIBIR LOGO
+# ============================================
+def render_logo():
+    """Renderiza o logo da Casa da Construção"""
+    # Como o arquivo é uma imagem, vamos criar um logo em texto estilizado
+    # Você pode substituir por uma imagem real usando st.image()
+    st.markdown('''
+    <div class="logo-container">
+        <div style="font-size: 2.5rem; font-weight: 800; color: #1B5E20; line-height: 1;">
+            🏗️ Casa da<br>
+            <span style="color: #FFA000; font-size: 2rem;">Construção</span>
+        </div>
+        <div style="font-size: 0.8rem; color: #666; margin-top: 5px;">
+            Sistema de Bonificação
+        </div>
+    </div>
+    ''', unsafe_allow_html=True)
 
 # ============================================
 # BANCO DE DADOS
@@ -95,10 +250,8 @@ def parse_valor_br(valor_str):
     if pd.isna(valor_str) or valor_str == '':
         return 0.0
     try:
-        # Remove caracteres especiais e converte
         s = str(valor_str).strip()
         s = s.replace('R$', '').replace(' ', '')
-        # Substitui vírgula por ponto e remove pontos de milhar
         s = s.replace('.', '').replace(',', '.')
         return float(s)
     except:
@@ -120,16 +273,13 @@ def atualizar_saldos():
     try:
         hoje = datetime.now().strftime('%Y-%m-%d')
         
-        # Atualiza status das vendas expiradas
         cursor.execute(
             "UPDATE vendas SET status = 'expirado' WHERE data_expiracao < ? AND status = 'ativo'", 
             (hoje,)
         )
         
-        # Limpa saldos anteriores
         cursor.execute('DELETE FROM saldo_clientes')
         
-        # Calcula novos saldos
         cursor.execute("""
             SELECT 
                 cliente, 
@@ -145,17 +295,14 @@ def atualizar_saldos():
             ativos = ativos or 0
             expirados = expirados or 0
             
-            # Calcula pontos utilizados
             cursor.execute(
                 'SELECT COALESCE(SUM(pontos_resgatados), 0) FROM resgates WHERE cliente = ?', 
                 (cliente,)
             )
             utilizados = cursor.fetchone()[0] or 0
             
-            # Saldo final = pontos ativos - pontos utilizados
             saldo_final = max(0, ativos - utilizados)
             
-            # Insere ou atualiza saldo
             cursor.execute('''
                 INSERT OR REPLACE INTO saldo_clientes 
                 (cliente, total_pontos, pontos_expirados, pontos_utilizados, ultima_atualizacao) 
@@ -176,7 +323,6 @@ def detectar_formato_csv(uploaded_file):
         content = uploaded_file.getvalue().decode('utf-8', errors='replace')
         primeira_linha = content.split('\n')[0] if content else ''
         
-        # Detecta separador
         if ';' in primeira_linha:
             return ';'
         elif '\t' in primeira_linha:
@@ -198,7 +344,6 @@ def processar_csv(df, mes_referencia):
         registros_ignorados = 0
         
         for _, row in df.iterrows():
-            # Extrai dados com validação de colunas
             codigo = str(row.iloc[0]).strip() if len(row) > 0 else ''
             cliente = str(row.iloc[1]).strip() if len(row) > 1 else 'CONSUMIDOR FINAL'
             valor_bruto = parse_valor_br(row.iloc[2]) if len(row) > 2 else 0
@@ -207,20 +352,16 @@ def processar_csv(df, mes_referencia):
             vendedor = str(row.iloc[5]).strip() if len(row) > 5 else ''
             forma_pagamento = str(row.iloc[6]).strip() if len(row) > 6 else ''
             
-            # Ignora consumidor final
             if cliente.upper() == 'CONSUMIDOR FINAL':
                 registros_ignorados += 1
                 continue
             
-            # Ignora vendas com valor zero ou negativo
             if valor_liquido <= 0:
                 registros_ignorados += 1
                 continue
             
-            # Calcula pontos
             pontos = calcular_pontos(valor_liquido)
             
-            # Insere no banco
             cursor.execute('''
                 INSERT INTO vendas 
                 (data_upload, mes_referencia, codigo_venda, cliente, vendedor, 
@@ -234,8 +375,6 @@ def processar_csv(df, mes_referencia):
             registros_inseridos += 1
         
         conn.commit()
-        
-        # Atualiza saldos
         atualizar_saldos()
         
         return registros_inseridos, registros_ignorados
@@ -252,7 +391,6 @@ def resgatar_pontos(cliente, pontos, observacao=''):
     cursor = conn.cursor()
     
     try:
-        # Verifica saldo
         cursor.execute('SELECT total_pontos FROM saldo_clientes WHERE cliente = ?', (cliente,))
         result = cursor.fetchone()
         
@@ -265,19 +403,15 @@ def resgatar_pontos(cliente, pontos, observacao=''):
         if pontos < 100:
             return False, 'Resgate mínimo de 100 pontos!'
         
-        # Calcula valor do resgate
         valor = calcular_valor_resgate(pontos)
         data_resgate = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         
-        # Registra resgate
         cursor.execute('''
             INSERT INTO resgates (data_resgate, cliente, pontos_resgatados, valor_resgate, observacao) 
             VALUES (?, ?, ?, ?, ?)
         ''', (data_resgate, cliente, pontos, valor, observacao))
         
         conn.commit()
-        
-        # Atualiza saldos
         atualizar_saldos()
         
         return True, f'Resgate de R$ {valor:.2f} realizado com sucesso!'
@@ -293,8 +427,17 @@ def resgatar_pontos(cliente, pontos, observacao=''):
 # ============================================
 def render_header():
     """Renderiza o cabeçalho da aplicação"""
-    st.markdown('<div class="main-header">🎁 Sistema de Bonificação de Vendas</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sub-header">Transforme vendas em pontos e pontos em recompensas</div>', unsafe_allow_html=True)
+    st.markdown('''
+    <div style="text-align: center; padding: 20px 0;">
+        <div style="font-size: 3rem; font-weight: 800; color: #1B5E20;">
+            🏗️ Casa da <span style="color: #FFA000;">Construção</span>
+        </div>
+        <div style="font-size: 1.2rem; color: #555; margin-top: -5px;">
+            Sistema de Bonificação de Vendas
+        </div>
+        <div class="custom-divider"></div>
+    </div>
+    ''', unsafe_allow_html=True)
 
 def render_dashboard():
     """Renderiza o dashboard principal"""
@@ -303,7 +446,6 @@ def render_dashboard():
     try:
         col1, col2, col3, col4 = st.columns(4)
         
-        # Busca dados
         total_clientes = pd.read_sql("SELECT COUNT(*) FROM saldo_clientes WHERE total_pontos > 0", conn).iloc[0, 0]
         total_pontos = pd.read_sql("SELECT COALESCE(SUM(total_pontos), 0) FROM saldo_clientes", conn).iloc[0, 0]
         total_vendas = pd.read_sql("SELECT COALESCE(SUM(valor_liquido), 0) FROM vendas", conn).iloc[0, 0]
@@ -320,7 +462,6 @@ def render_dashboard():
         
         st.markdown('<br>', unsafe_allow_html=True)
         
-        # Tabela de saldos
         df_saldos = pd.read_sql("""
             SELECT 
                 cliente as 'Cliente', 
@@ -368,11 +509,9 @@ def render_upload():
 
     if uploaded_file is not None:
         try:
-            # Detecta separador
             sep = detectar_formato_csv(uploaded_file)
             uploaded_file.seek(0)
             
-            # Tenta ler com diferentes codificações
             try:
                 df = pd.read_csv(uploaded_file, sep=sep, header=None, 
                                encoding='utf-8', on_bad_lines='skip')
@@ -387,7 +526,6 @@ def render_upload():
 
             st.success(f'Arquivo carregado! {len(df)} registros encontrados. (Separador detectado: {repr(sep)})')
             
-            # Pré-visualização
             st.write('Pré-visualização das primeiras linhas:')
             st.dataframe(df.head(10), use_container_width=True)
 
@@ -456,7 +594,6 @@ def render_resgate():
             </div>
             ''', unsafe_allow_html=True)
             
-            # Ajusta o valor máximo para múltiplos de 100
             max_pontos = int(saldo) - (int(saldo) % 100)
             
             pontos_input = st.number_input(
@@ -467,7 +604,6 @@ def render_resgate():
                 value=min(1000, max(100, max_pontos))
             )
             
-            # Arredonda para múltiplo de 100
             pontos_input = int(pontos_input) - (int(pontos_input) % 100)
             if pontos_input < 100:
                 pontos_input = 100
@@ -573,7 +709,6 @@ def render_relatorios():
     conn = get_connection()
     
     try:
-        # Vendas por mês
         df_mes = pd.read_sql("""
             SELECT 
                 mes_referencia as mes, 
@@ -593,7 +728,6 @@ def render_relatorios():
                 st.bar_chart(df_mes.set_index('mes')['pontos'], use_container_width=True)
                 st.caption('🎁 Total de Pontos Gerados por Mês')
         
-        # Top 10 clientes
         df_top = pd.read_sql("""
             SELECT 
                 cliente, 
@@ -619,13 +753,15 @@ def render_relatorios():
 # ============================================
 def main():
     """Função principal da aplicação"""
-    # Inicializa o banco de dados
     init_db()
     
-    # Renderiza cabeçalho
+    # Logo na sidebar
+    with st.sidebar:
+        render_logo()
+        st.markdown('---')
+    
     render_header()
     
-    # Menu lateral
     menu = st.sidebar.radio(
         '📌 Menu', 
         ['🏠 Dashboard', '📤 Upload de Vendas', '💰 Resgate de Pontos', '📜 Histórico', '📈 Relatórios'],
@@ -634,8 +770,8 @@ def main():
     
     st.sidebar.markdown('---')
     st.sidebar.markdown("""
-    <div style='font-size: 0.85rem; color: #444;'>
-    <b>Regras do Programa:</b><br>
+    <div style='font-size: 0.85rem; color: #444; background: #f5f5f5; padding: 15px; border-radius: 8px;'>
+    <b style='color: #1B5E20;'>🏗️ Regras do Programa:</b><br>
     • R$ 1,00 (líquido) = 1 ponto<br>
     • 1.000 pts = R$ 10,00<br>
     • Validade: 1 ano<br>
@@ -644,7 +780,6 @@ def main():
     </div>
     """, unsafe_allow_html=True)
     
-    # Renderiza página selecionada
     if menu == '🏠 Dashboard':
         render_dashboard()
     elif menu == '📤 Upload de Vendas':
