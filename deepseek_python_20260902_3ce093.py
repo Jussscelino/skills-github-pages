@@ -3,9 +3,6 @@ import pandas as pd
 import sqlite3
 from datetime import datetime, timedelta
 import os
-import base64
-from PIL import Image
-import io
 
 DB_PATH = "bonificacao_vendas.db"
 PONTOS_POR_REAL = 1
@@ -24,29 +21,25 @@ st.set_page_config(
 # ============================================
 st.markdown('''
 <style>
-    /* Cores principais - Tema Claro Amarelo/Laranja */
-    :root {
-        --primary-color: #E65100;
-        --secondary-color: #FF8F00;
-        --accent-color: #FFB300;
-        --light-color: #FFF8E1;
-        --text-color: #4E342E;
-        --background-color: #FFFDE7;
-    }
-    
-    /* Fundo principal */
-    .main > div {
-        background-color: #FFFDE7;
-    }
-    
+    /* Reset e configurações gerais */
     .stApp {
-        background-color: #FFFDE7;
+        background-color: #FFFDE7 !important;
     }
     
+    .main {
+        background-color: #FFFDE7 !important;
+    }
+    
+    .block-container {
+        background-color: #FFFDE7 !important;
+        padding-top: 2rem;
+    }
+    
+    /* Cabeçalho */
     .main-header { 
         font-size: 2.5rem; 
         font-weight: 700; 
-        color: #E65100; 
+        color: #E65100 !important; 
         text-align: center; 
         margin-bottom: 0.5rem; 
         text-shadow: 2px 2px 4px rgba(230, 81, 0, 0.1);
@@ -54,23 +47,25 @@ st.markdown('''
     
     .sub-header { 
         font-size: 1.1rem; 
-        color: #6D4C41; 
+        color: #6D4C41 !important; 
         text-align: center; 
         margin-bottom: 2rem; 
     }
     
+    /* Cards */
     .card { 
         background: linear-gradient(135deg, #FFB300 0%, #FF8F00 100%); 
         border-radius: 15px; 
         padding: 25px; 
-        color: white; 
+        color: white !important; 
         text-align: center; 
         box-shadow: 0 10px 30px rgba(255, 179, 0, 0.3); 
         border: 1px solid rgba(255, 179, 0, 0.2);
+        margin: 10px 0;
     }
     
     .card-green { 
-        background: linear-gradient(135deg, #FFB300 0%, #F57C00 100%); 
+        background: linear-gradient(135deg, #66BB6A 0%, #43A047 100%); 
     }
     
     .card-orange { 
@@ -78,7 +73,7 @@ st.markdown('''
     }
     
     .card-blue { 
-        background: linear-gradient(135deg, #FFB74D 0%, #F57C00 100%); 
+        background: linear-gradient(135deg, #42A5F5 0%, #1565C0 100%); 
     }
     
     .card h2 { 
@@ -97,85 +92,62 @@ st.markdown('''
         font-weight: 500;
     }
     
+    /* Caixas de informação */
     .info-box { 
-        background-color: #FFF8E1; 
+        background-color: #FFF8E1 !important; 
         border-left: 5px solid #FF8F00; 
         padding: 15px 20px; 
         border-radius: 8px; 
         margin: 15px 0; 
         box-shadow: 0 2px 8px rgba(255, 143, 0, 0.1);
+        color: #4E342E !important;
     }
     
     .info-box b { 
-        color: #E65100; 
+        color: #E65100 !important; 
     }
     
     .success-box { 
-        background-color: #FFF8E1; 
+        background-color: #FFF8E1 !important; 
         border-left: 5px solid #FFB300; 
         padding: 15px 20px; 
         border-radius: 8px; 
         margin: 15px 0; 
         box-shadow: 0 2px 8px rgba(255, 179, 0, 0.1);
+        color: #4E342E !important;
     }
     
     .success-box b { 
-        color: #E65100; 
+        color: #E65100 !important; 
     }
     
     .warning-box { 
-        background-color: #FFF3E0; 
+        background-color: #FFF3E0 !important; 
         border-left: 5px solid #FF6F00; 
         padding: 15px 20px; 
         border-radius: 8px; 
         margin: 15px 0; 
         box-shadow: 0 2px 8px rgba(255, 111, 0, 0.1);
+        color: #4E342E !important;
     }
     
     .warning-box b { 
-        color: #E65100; 
+        color: #E65100 !important; 
     }
     
-    /* Estilização da barra lateral */
+    /* Sidebar */
+    .css-1d391kg, .css-12oz5g7 {
+        background-color: #FFF8E1 !important;
+    }
+    
     .sidebar .sidebar-content {
-        background-color: #FFF8E1;
-    }
-    
-    /* Botões personalizados */
-    .stButton > button {
-        background: linear-gradient(135deg, #FFB300 0%, #FF8F00 100%);
-        color: white;
-        border: none;
-        border-radius: 8px;
-        padding: 10px 20px;
-        font-weight: 600;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 15px rgba(255, 179, 0, 0.3);
-    }
-    
-    .stButton > button:hover {
-        background: linear-gradient(135deg, #FF8F00 0%, #E65100 100%);
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(255, 143, 0, 0.4);
-    }
-    
-    .stButton > button:active {
-        transform: translateY(0px);
-    }
-    
-    /* Métricas personalizadas */
-    .metric-container {
-        background: white;
-        border-radius: 10px;
-        padding: 15px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        border: 1px solid #FFF3E0;
+        background-color: #FFF8E1 !important;
     }
     
     /* Logo na sidebar */
     .logo-container {
         text-align: center;
-        padding: 20px 0;
+        padding: 20px 10px;
         background: linear-gradient(135deg, #FFF8E1 0%, #FFE0B2 100%);
         border-radius: 15px;
         margin-bottom: 20px;
@@ -183,21 +155,49 @@ st.markdown('''
         box-shadow: 0 4px 15px rgba(255, 179, 0, 0.1);
     }
     
-    .logo-container img {
-        max-width: 80%;
-        height: auto;
+    .logo-container .logo-title {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #E65100;
+        line-height: 1.2;
     }
     
-    /* Cores dos textos */
-    .text-primary { color: #E65100; }
-    .text-accent { color: #FF8F00; }
-    .text-secondary { color: #6D4C41; }
+    .logo-container .logo-sub {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #FF8F00;
+    }
     
-    /* Separadores */
-    .custom-divider {
-        border-top: 2px solid #FFB300;
-        margin: 20px 0;
-        opacity: 0.3;
+    .logo-container .logo-desc {
+        font-size: 0.85rem;
+        color: #6D4C41;
+        margin-top: 8px;
+        font-weight: 500;
+    }
+    
+    .logo-container .logo-small {
+        font-size: 0.7rem;
+        color: #8D6E63;
+        margin-top: 4px;
+    }
+    
+    /* Botões */
+    .stButton > button {
+        background: linear-gradient(135deg, #FFB300 0%, #FF8F00 100%) !important;
+        color: white !important;
+        border: none !important;
+        border-radius: 8px !important;
+        padding: 10px 20px !important;
+        font-weight: 600 !important;
+        transition: all 0.3s ease !important;
+        box-shadow: 0 4px 15px rgba(255, 179, 0, 0.3) !important;
+    }
+    
+    .stButton > button:hover {
+        background: linear-gradient(135deg, #FF8F00 0%, #E65100 100%) !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 20px rgba(255, 143, 0, 0.4) !important;
+        color: white !important;
     }
     
     /* Títulos */
@@ -205,7 +205,11 @@ st.markdown('''
         color: #E65100 !important;
     }
     
-    /* Labels e textos */
+    .stSubheader {
+        color: #E65100 !important;
+    }
+    
+    /* Labels */
     .stSelectbox label, .stNumberInput label, .stTextInput label {
         color: #4E342E !important;
         font-weight: 500 !important;
@@ -213,50 +217,51 @@ st.markdown('''
     
     /* Inputs */
     .stSelectbox > div, .stNumberInput > div, .stTextInput > div {
-        background-color: white;
-        border-radius: 8px;
-        border: 1px solid #FFE0B2;
+        background-color: white !important;
+        border-radius: 8px !important;
+        border: 1px solid #FFE0B2 !important;
     }
     
     .stSelectbox > div:hover, .stNumberInput > div:hover, .stTextInput > div:hover {
-        border-color: #FFB300;
-    }
-    
-    .stSelectbox > div:focus, .stNumberInput > div:focus, .stTextInput > div:focus {
-        border-color: #FF8F00;
-        box-shadow: 0 0 0 2px rgba(255, 143, 0, 0.2);
+        border-color: #FFB300 !important;
     }
     
     /* DataFrames */
     .stDataFrame {
-        border-radius: 10px;
-        border: 1px solid #FFE0B2;
-        overflow: hidden;
+        border-radius: 10px !important;
+        border: 1px solid #FFE0B2 !important;
+        overflow: hidden !important;
+        background: white !important;
     }
     
-    .stDataFrame thead {
-        background: linear-gradient(135deg, #FFB300 0%, #FF8F00 100%);
-        color: white;
+    .stDataFrame thead th {
+        background: linear-gradient(135deg, #FFB300 0%, #FF8F00 100%) !important;
+        color: white !important;
+        font-weight: 600 !important;
+    }
+    
+    .stDataFrame tbody td {
+        color: #4E342E !important;
     }
     
     .stDataFrame tbody tr:hover {
-        background-color: #FFF8E1;
+        background-color: #FFF8E1 !important;
     }
     
     /* Tabs */
     .stTabs [data-baseweb="tab-list"] {
         gap: 8px;
-        background-color: #FFF8E1;
+        background-color: #FFF8E1 !important;
         border-radius: 10px;
         padding: 8px;
     }
     
     .stTabs [data-baseweb="tab"] {
-        border-radius: 8px;
-        padding: 8px 16px;
-        background-color: transparent;
-        color: #6D4C41;
-        font-weight: 500;
+        border-radius: 8px !important;
+        padding: 8px 16px !important;
+        background-color: transparent !important;
+        color: #6D4C41 !important;
+        font-weight: 500 !important;
     }
     
     .stTabs [aria-selected="true"] {
@@ -264,13 +269,13 @@ st.markdown('''
         color: white !important;
     }
     
-    /* Métricas do Streamlit */
+    /* Métricas */
     .stMetric {
-        background: white;
-        padding: 15px;
-        border-radius: 10px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        border: 1px solid #FFE0B2;
+        background: white !important;
+        padding: 15px !important;
+        border-radius: 10px !important;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05) !important;
+        border: 1px solid #FFE0B2 !important;
     }
     
     .stMetric label {
@@ -281,10 +286,12 @@ st.markdown('''
         color: #E65100 !important;
     }
     
-    /* Alertas e mensagens */
+    /* Alertas */
     .stAlert {
         border-radius: 10px !important;
         border: 1px solid #FFE0B2 !important;
+        background-color: #FFF8E1 !important;
+        color: #4E342E !important;
     }
     
     .stAlert-info {
@@ -293,8 +300,8 @@ st.markdown('''
     }
     
     .stAlert-success {
-        background-color: #FFF8E1 !important;
-        border-left: 5px solid #4CAF50 !important;
+        background-color: #E8F5E9 !important;
+        border-left: 5px solid #43A047 !important;
     }
     
     .stAlert-warning {
@@ -306,6 +313,40 @@ st.markdown('''
         background-color: #FFEBEE !important;
         border-left: 5px solid #C62828 !important;
     }
+    
+    /* Separador */
+    .custom-divider {
+        border-top: 2px solid #FFB300;
+        margin: 20px 0;
+        opacity: 0.3;
+    }
+    
+    /* Texto geral */
+    .stMarkdown, .stText {
+        color: #4E342E !important;
+    }
+    
+    /* Regras na sidebar */
+    .rules-box {
+        background: white !important;
+        padding: 15px !important;
+        border-radius: 8px !important;
+        border: 1px solid #FFE0B2 !important;
+        color: #4E342E !important;
+    }
+    
+    .rules-box b {
+        color: #E65100 !important;
+    }
+    
+    /* Menu da sidebar */
+    .stRadio label {
+        color: #4E342E !important;
+    }
+    
+    .stRadio [role="radiogroup"] label {
+        color: #4E342E !important;
+    }
 </style>
 ''', unsafe_allow_html=True)
 
@@ -316,14 +357,14 @@ def render_logo():
     """Renderiza o logo da Casa da Construção"""
     st.markdown('''
     <div class="logo-container">
-        <div style="font-size: 2.8rem; font-weight: 800; color: #E65100; line-height: 1.1;">
+        <div class="logo-title">
             🏗️ Casa da<br>
-            <span style="color: #FF8F00; font-size: 2.2rem;">Construção</span>
+            <span class="logo-sub">Construção</span>
         </div>
-        <div style="font-size: 0.85rem; color: #6D4C41; margin-top: 8px; font-weight: 500;">
+        <div class="logo-desc">
             ✨ Sistema de Bonificação
         </div>
-        <div style="font-size: 0.7rem; color: #8D6E63; margin-top: 4px;">
+        <div class="logo-small">
             Transforme vendas em recompensas
         </div>
     </div>
@@ -337,7 +378,6 @@ def init_db():
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     
-    # Tabela de vendas
     cursor.execute('''CREATE TABLE IF NOT EXISTS vendas (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         data_upload TEXT,
@@ -354,7 +394,6 @@ def init_db():
         status TEXT DEFAULT 'ativo'
     )''')
     
-    # Tabela de saldo dos clientes
     cursor.execute('''CREATE TABLE IF NOT EXISTS saldo_clientes (
         cliente TEXT PRIMARY KEY,
         total_pontos INTEGER DEFAULT 0,
@@ -363,7 +402,6 @@ def init_db():
         ultima_atualizacao TEXT
     )''')
     
-    # Tabela de resgates
     cursor.execute('''CREATE TABLE IF NOT EXISTS resgates (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         data_resgate TEXT,
@@ -377,14 +415,12 @@ def init_db():
     conn.close()
 
 def get_connection():
-    """Retorna uma conexão com o banco de dados"""
     return sqlite3.connect(DB_PATH)
 
 # ============================================
 # FUNÇÕES DE NEGÓCIO
 # ============================================
 def parse_valor_br(valor_str):
-    """Converte string de valor para float"""
     if pd.isna(valor_str) or valor_str == '':
         return 0.0
     try:
@@ -396,15 +432,12 @@ def parse_valor_br(valor_str):
         return 0.0
 
 def calcular_pontos(valor_venda):
-    """Calcula pontos baseado no valor da venda"""
     return int(valor_venda * PONTOS_POR_REAL)
 
 def calcular_valor_resgate(pontos):
-    """Calcula o valor em reais para resgate de pontos"""
     return (pontos / REGRA_RESGATE) * 10.0
 
 def atualizar_saldos():
-    """Atualiza os saldos de todos os clientes no banco de dados"""
     conn = get_connection()
     cursor = conn.cursor()
     
@@ -456,7 +489,6 @@ def atualizar_saldos():
         conn.close()
 
 def detectar_formato_csv(uploaded_file):
-    """Detecta o separador do arquivo CSV"""
     try:
         content = uploaded_file.getvalue().decode('utf-8', errors='replace')
         primeira_linha = content.split('\n')[0] if content else ''
@@ -471,7 +503,6 @@ def detectar_formato_csv(uploaded_file):
         return ','
 
 def processar_csv(df, mes_referencia):
-    """Processa o arquivo CSV e insere os dados no banco"""
     conn = get_connection()
     cursor = conn.cursor()
     
@@ -524,7 +555,6 @@ def processar_csv(df, mes_referencia):
         conn.close()
 
 def resgatar_pontos(cliente, pontos, observacao=''):
-    """Realiza o resgate de pontos para um cliente"""
     conn = get_connection()
     cursor = conn.cursor()
     
@@ -564,7 +594,6 @@ def resgatar_pontos(cliente, pontos, observacao=''):
 # INTERFACE
 # ============================================
 def render_header():
-    """Renderiza o cabeçalho da aplicação"""
     st.markdown('''
     <div style="text-align: center; padding: 20px 0 10px 0;">
         <div style="font-size: 3rem; font-weight: 800; color: #E65100; text-shadow: 2px 2px 4px rgba(230, 81, 0, 0.1);">
@@ -581,7 +610,6 @@ def render_header():
     ''', unsafe_allow_html=True)
 
 def render_dashboard():
-    """Renderiza o dashboard principal"""
     conn = get_connection()
     
     try:
@@ -626,7 +654,6 @@ def render_dashboard():
         conn.close()
 
 def render_upload():
-    """Renderiza a página de upload de arquivos"""
     st.subheader('📤 Upload de Vendas (CSV)')
     st.markdown('''
     <div class="info-box">
@@ -665,7 +692,7 @@ def render_upload():
                 st.error('O arquivo CSV está vazio!')
                 return
 
-            st.success(f'Arquivo carregado! {len(df)} registros encontrados. (Separador detectado: {repr(sep)})')
+            st.success(f'Arquivo carregado! {len(df)} registros encontrados.')
             
             st.write('Pré-visualização das primeiras linhas:')
             st.dataframe(df.head(10), use_container_width=True)
@@ -684,7 +711,7 @@ def render_upload():
                 with st.spinner('Processando vendas...'):
                     try:
                         registros, ignorados = processar_csv(df, mes_ref)
-                        st.success(f'✅ {registros} vendas processadas com sucesso! ({ignorados} ignoradas - CONSUMIDOR FINAL ou valor zero)')
+                        st.success(f'✅ {registros} vendas processadas com sucesso! ({ignorados} ignoradas)')
                         st.balloons()
                         st.session_state['refresh'] = True
                     except Exception as e:
@@ -692,10 +719,8 @@ def render_upload():
                         
         except Exception as e:
             st.error(f'Erro ao processar o arquivo: {e}')
-            st.info('Dica: Verifique se o arquivo está no formato correto.')
 
 def render_resgate():
-    """Renderiza a página de resgate de pontos"""
     st.subheader('💰 Resgate de Pontos')
     conn = get_connection()
     
@@ -769,7 +794,6 @@ def render_resgate():
         conn.close()
 
 def render_historico():
-    """Renderiza a página de histórico"""
     st.subheader('📜 Histórico Completo')
     tab1, tab2, tab3 = st.tabs(['📊 Vendas', '💰 Resgates', '⏰ Pontos a Expirar'])
     conn = get_connection()
@@ -845,6 +869,9 @@ def render_historico():
         conn.close()
 
 def render_relatorios():
-    """Renderiza a página de relatórios"""
     st.subheader('📈 Relatórios e Análises')
     conn = get_connection()
+    
+    try:
+        df_mes = pd.read_sql("""
+           
